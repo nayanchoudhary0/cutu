@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>For You — A Little Something Special</title>
+
+    <!-- Fonts: Playfair Display (display/emotional headlines) + Poppins (clean body/UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ============ CUSTOM CURSOR ============ -->
+    <div class="cursor-dot" id="cursorDot"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <!-- ============ LOADING SCREEN ============ -->
+    <div class="loader" id="loader">
+      <div class="loader-inner">
+        <div class="loader-heart">💗</div>
+        <p class="loader-text">wrapping something up for you…</p>
+        <div class="loader-bar">
+          <div class="loader-fill" id="loaderFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ AMBIENT LAYERS (always on, behind everything) ============ -->
+    <div class="ambient" id="ambient">
+      <div class="ambient-glow glow-a"></div>
+      <div class="ambient-glow glow-b"></div>
+      <div class="ambient-glow glow-c"></div>
+      <canvas id="particleCanvas"></canvas>
+      <div class="butterflies" id="butterflyLayer"></div>
+    </div>
+
+    <!-- ============ TOP UI CONTROLS ============ -->
+    <div class="top-controls">
+      <button
+        class="icon-btn"
+        id="backBtn"
+        title="Go back"
+        aria-label="Go back"
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18">
+          <path
+            fill="currentColor"
+            d="M15.5 4.5 8 12l7.5 7.5 1.4-1.4L10.8 12l6.1-6.1z"
+          />
+        </svg>
+      </button>
+      <div class="top-controls-right">
+        <button
+          class="icon-btn"
+          id="muteBtn"
+          title="Mute / unmute music"
+          aria-label="Toggle music"
+        >
+          <svg id="soundOnIcon" viewBox="0 0 24 24" width="18" height="18">
+            <path
+              fill="currentColor"
+              d="M4 9v6h4l5 5V4L8 9H4zm11.5 3a3.5 3.5 0 0 0-2-3.16v6.32A3.5 3.5 0 0 0 15.5 12z"
+            />
+          </svg>
+          <svg
+            id="soundOffIcon"
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            style="display: none"
+          >
+            <path
+              fill="currentColor"
+              d="M16.5 12A4.5 4.5 0 0 0 14 8v1.5a3 3 0 0 1 1.6 2.6c0 .5-.13.96-.35 1.36l1.09 1.09c.44-.65.7-1.44.7-2.55zM19 12c0 .94-.2 1.82-.54 2.63l1.13 1.13A8.9 8.9 0 0 0 21 12c0-4-2.55-7.4-6-8.83v1.6C17.8 6 19 8.83 19 12zM4.27 3 3 4.27 7.73 9H4v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.19v1.6c1.14-.29 2.18-.83 3.07-1.53L18.73 21 20 19.73l-9-9L4.27 3zM12 4l-2.13 2.13L12 8.26V4z"
+            />
+          </svg>
+        </button>
+        <button
+          class="icon-btn"
+          id="themeBtn"
+          title="Dark / light mode"
+          aria-label="Toggle theme"
+        >
+          <svg id="sunIcon" viewBox="0 0 24 24" width="18" height="18">
+            <path
+              fill="currentColor"
+              d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5v2m0 16v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M2 12h2m16 0h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"
+              stroke="currentColor"
+              stroke-width="1.6"
+              fill="none"
+              stroke-linecap="round"
+            />
+          </svg>
+          <svg
+            id="moonIcon"
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            style="display: none"
+          >
+            <path
+              fill="currentColor"
+              d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <audio id="bgMusic" loop preload="none">
+      <source src="bg music2.mp3" type="audio/mpeg" />
+    </audio>
+
+    <!-- ============ APP ROOT — screens live here ============ -->
+    <main id="app">
+      <!-- PAGE 1 — WELCOME -->
+      <section class="screen" id="page-welcome" data-page="welcome">
+        <div class="screen-inner center-stage">
+          <div class="glass-card hero-card">
+            <p class="eyebrow">a small thing, made with care</p>
+            <h1 class="display-xl" data-editable="recipientName">Hey Aditi</h1>
+            <p class="subtitle">crazyyyy things ahead</p>
+            <button class="btn btn-primary" data-nav="question">
+              <span>Start Journey</span>
+              <svg viewBox="0 0 24 24" width="16" height="16">
+                <path
+                  fill="currentColor"
+                  d="M8 4l8 8-8 8-1.4-1.4L13.2 12 6.6 5.4z"
+                />
+              </svg>
+            </button>
+          </div>
+          <div class="hero-deco" aria-hidden="true">✦</div>
+        </div>
+      </section>
+
+      <!-- PAGE 2 — READY QUESTION (runaway button) -->
+      <section class="screen" id="page-question" data-page="question">
+        <div class="screen-inner center-stage">
+          <div class="glass-card">
+            <p class="eyebrow">before we begin</p>
+            <h2 class="display-lg">SO I AM GOING TO PROPOSE YOU , SHOULD I?</h2>
+            <div class="btn-row runaway-row" id="runawayRow">
+              <button class="btn btn-primary" data-nav="gallery">YES</button>
+              <button class="btn btn-ghost runaway-btn" id="notYetBtn">
+                NOT YET
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 3 — PHOTO GALLERY -->
+      <section class="screen" id="page-gallery" data-page="gallery">
+        <div class="screen-inner">
+          <div class="page-head">
+            <p class="eyebrow">page 03</p>
+            <h2 class="display-lg">your photos</h2>
+            <p class="subtitle"></p>
+          </div>
+          <div class="gallery-grid" id="galleryGrid">
+            <!-- filled by JS from photos.json -->
+          </div>
+          <button class="btn btn-primary next-btn" data-nav="memories">
+            Continue
+          </button>
+        </div>
+      </section>
+
+      <!-- Fullscreen photo viewer -->
+      <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" id="lightboxClose" aria-label="Close">
+          ✕
+        </button>
+        <img id="lightboxImg" src="" alt="" />
+      </div>
+
+      <!-- PAGE 4 — MEMORY CARDS -->
+      <section class="screen" id="page-memories" data-page="memories">
+        <div class="screen-inner">
+          <div class="page-head">
+            <p class="eyebrow">page 04</p>
+            <h2 class="display-lg">Memory Cards</h2>
+          </div>
+          <div class="memory-grid" id="memoryGrid">
+            <!-- filled by JS from memories array -->
+          </div>
+          <button class="btn btn-primary next-btn" data-nav="letter">
+            Continue
+          </button>
+        </div>
+      </section>
+
+      <!-- PAGE 5 — LETTER -->
+      <section class="screen" id="page-letter" data-page="letter">
+        <div class="screen-inner center-stage">
+          <div class="envelope-wrap" id="envelopeWrap">
+            <div class="envelope" id="envelope">
+              <div class="envelope-back"></div>
+              <div class="envelope-letter" id="envelopeLetter">
+                <p
+                  class="letter-text"
+                  id="letterText"
+                  data-editable="letterBody"
+                ></p>
+              </div>
+              <div class="envelope-flap"></div>
+              <div class="envelope-front"></div>
+              <div class="envelope-seal">💌</div>
+            </div>
+            <p class="tap-hint" id="tapHint">tap the envelope</p>
+          </div>
+          <button
+            class="btn btn-primary next-btn"
+            id="letterNextBtn"
+            data-nav="quiz"
+            style="opacity: 0; pointer-events: none"
+          >
+            Continue
+          </button>
+        </div>
+      </section>
+
+      <!-- PAGE 6 — QUIZ -->
+      <section class="screen" id="page-quiz" data-page="quiz">
+        <div class="screen-inner center-stage">
+          <div class="glass-card quiz-card">
+            <p class="eyebrow" id="quizProgress">question 1 of 4</p>
+            <h2 class="display-lg" id="quizQuestion">Who smiles more?</h2>
+            <div class="btn-row" id="quizOptions">
+              <button class="btn btn-ghost quiz-opt" data-choice="me">
+                Me
+              </button>
+              <button class="btn btn-ghost quiz-opt" data-choice="you">
+                You
+              </button>
+            </div>
+            <p class="quiz-reaction" id="quizReaction"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 7 — REASONS -->
+      <section class="screen" id="page-reasons" data-page="reasons">
+        <div class="screen-inner">
+          <div class="page-head">
+            <p class="eyebrow">page 07</p>
+            <h2 class="display-lg">Reasons You're Amazing</h2>
+          </div>
+          <div class="reasons-grid" id="reasonsGrid"><!-- filled by JS --></div>
+          <button class="btn btn-primary next-btn" data-nav="final">
+            Continue
+          </button>
+        </div>
+      </section>
+
+      <!-- PAGE 8 — FINAL QUESTION (runaway NO) -->
+      <section class="screen" id="page-final" data-page="final">
+        <div class="screen-inner center-stage">
+          <div class="big-heart" id="bigHeart">❤</div>
+          <h2 class="display-lg">will you marry me baby?</h2>
+          <div class="btn-row runaway-row" id="finalRow">
+            <button class="btn btn-primary" data-nav="celebration">
+              YES ❤️
+            </button>
+            <button class="btn btn-ghost runaway-btn" id="noBtn">NO</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 9 — CELEBRATION -->
+      <section class="screen" id="page-celebration" data-page="celebration">
+        <div class="screen-inner center-stage">
+          <canvas id="confettiCanvas"></canvas>
+          <div class="glass-card">
+            <p class="eyebrow">the end (for now)</p>
+            <h1 class="display-xl">Thank you<br />for being you.</h1>
+            <p class="subtitle" data-editable="thankYouMessage">
+              Here's to many more little moments together.
+            </p>
+            <button class="btn btn-primary" data-nav="welcome">
+              Start Again
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <audio id="bgmusic" loop>
+      <source src="bg music2.mp3" type="audio/mpeg" />
+    </audio>
+
+    <!-- GSAP (CDN) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
